@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>郑泽帅 · 嵌入式软件工程师 | 作品集</title>
+<meta name="description" content="郑泽帅，嵌入式软件工程师（2027 届）。C / Linux / LVGL / STM32 嵌入式开发，兼做 uni-app 小程序与 Spring Boot 全栈项目。作品含车载导航对话系统、校园兼职平台等。">
+<meta name="author" content="郑泽帅">
+<meta name="theme-color" content="#05070F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="郑泽帅 · 嵌入式软件工程师">
+<meta property="og:description" content="从 STM32 的寄存器时序，到 RK3568 上的触屏界面。C / Linux / LVGL / STM32，兼做小程序与全栈。">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<!-- 固定星空层：星云 + 星场画布 + 阅读保护罩 -->
+<div class="scene" aria-hidden="true">
+  <div class="nebula nebula-a"></div>
+  <div class="nebula nebula-b"></div>
+  <div class="nebula nebula-c"></div>
+  <canvas id="starfield"></canvas>
+  <div class="scene-veil"></div>
+</div>
+
+<header class="site-head" id="siteHead">
+  <div class="wrap head-inner">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-cn">郑泽帅</span>
+      <span class="brand-en">Zeshuai Zheng</span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="#work">作品</a>
+      <a href="#about">关于</a>
+      <a href="#contact">联系</a>
+      <a class="nav-cv" href="assets/files/resume.pdf" target="_blank" rel="noopener">简历 PDF</a>
+    </nav>
+
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">
+      <span class="menu-label">菜单</span>
+      <span class="menu-bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>嵌入式软件工程师 · 2027 届</p>
+        <h1 class="hero-name">郑泽帅</h1>
+        <p class="hero-latin">ZESHUAI ZHENG</p>
+        <p class="hero-lead">从 STM32 的寄存器时序，到 RK3568 上的触屏界面；从 C 与 LVGL，到 uni-app 与 Spring Boot。我习惯把一件事从底层一直调到用户手里。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#work">查看作品<span class="btn-arrow" aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="assets/files/resume.pdf" target="_blank" rel="noopener">下载简历<span class="btn-arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <aside class="spec" aria-label="个人信息概览">
+        <div class="spec-head">
+          <span class="spec-title">PROFILE</span>
+          <span class="spec-status"><i aria-hidden="true"></i>开放机会</span>
+        </div>
+        <dl class="spec-list">
+          <div><dt>方向</dt><dd>嵌入式软件开发<br><span class="dim">Linux · LVGL · STM32</span></dd></div>
+          <div><dt>学历</dt><dd>计算机应用工程 · 本科<br><span class="dim">景德镇艺术职业大学 · 2027 届</span></dd></div>
+          <div><dt>地点</dt><dd>江西 · 景德镇</dd></div>
+          <div><dt>求职</dt><dd>嵌入式软件实习 / 校招</dd></div>
+        </dl>
+        <div class="spec-foot">
+          <span class="mono">zzsszz1122</span>
+          <a href="https://github.com/zzsszz1122" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <div class="ticker" aria-label="技术栈">
+        <div class="ticker-track">
+          <span>C</span><b>·</b><span>Linux 系统编程</span><b>·</b><span>LVGL 9</span><b>·</b><span>STM32</span><b>·</b><span>I2C / SPI / UART</span><b>·</b><span>RT-Thread</span><b>·</b><span>交叉编译</span><b>·</b><span>Vue 3</span><b>·</b><span>uni-app</span><b>·</b><span>uniCloud</span><b>·</b><span>Spring Boot</span><b>·</b><span>Node.js</span><b>·</b><span>Git</span><b>·</b>
+          <span>C</span><b>·</b><span>Linux 系统编程</span><b>·</b><span>LVGL 9</span><b>·</b><span>STM32</span><b>·</b><span>I2C / SPI / UART</span><b>·</b><span>RT-Thread</span><b>·</b><span>交叉编译</span><b>·</b><span>Vue 3</span><b>·</b><span>uni-app</span><b>·</b><span>uniCloud</span><b>·</b><span>Spring Boot</span><b>·</b><span>Node.js</span><b>·</b><span>Git</span><b>·</b>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-title">
+          <span class="sec-num">01</span>
+          <h2>作品</h2>
+          <span class="sec-en">SELECTED WORK</span>
+        </div>
+        <p class="sec-desc">五个从 0 到 1 的项目，横跨嵌入式、小程序与全栈。点开任意一张卡片，可以看到技术细节和我具体做了什么。</p>
+      </div>
+
+      <div class="projects">
+
+        <article class="card card-feature reveal" data-project="campus">
+          <div class="card-media">
+            <img src="assets/img/campus-home.png" width="360" height="780" alt="CampusWorkLink 校园兼职小程序首页，包含兼职分类与推荐岗位" loading="lazy" decoding="async">
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="tag">毕业设计</span>
+              <span class="year">2026</span>
+            </div>
+            <h3 class="card-title">CampusWorkLink<br>校园兼职平台</h3>
+            <p class="card-text">面向校园的兼职撮合平台：学生与用工发布者双身份切换，覆盖「发布 → 审核 → 报名 → 录用 → 到岗 → 结算」完整闭环。设计学生 / 发布者 / 管理员三角色权限，并处理入驻审核、申诉仲裁与隐私脱敏。</p>
+            <ul class="chips" aria-label="技术栈">
+              <li>uni-app</li><li>Vue 3</li><li>uniCloud</li><li>云数据库</li>
+            </ul>
+            <button class="card-link" type="button" aria-label="查看 CampusWorkLink 详情">查看详情<span aria-hidden="true">→</span></button>
+          </div>
+        </article>
+
+        <article class="card reveal" data-project="lvgl">
+          <div class="card-media card-media-wide">
+            <img src="assets/img/lvgl-vehicle.jpg" width="1361" height="783" alt="RK3568 开发板实机运行的车辆中心界面：蓝色车模型、续航与胎压数据，车门锁、后备箱、除霜、座椅加热等控制，左侧 Dock 与底部车控栏" loading="lazy" decoding="async">
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="tag tag-quiet">嵌入式 / Linux</span>
+              <span class="year">2026</span>
+            </div>
+            <h3 class="card-title">基于 LVGL 的 AI 车载导航对话系统</h3>
+            <p class="card-text">在 RK3568 开发板上用 C + LVGL v9.4 从零搭出车载 HMI：登录、车辆中心、应用中心、地图导航、AI 助手与棋类游戏一套骨架全部跑通，识别到目的地后自动切换路线；围棋与五子棋可挑战 Agnes / DeepSeek 双模型。</p>
+            <ul class="chips" aria-label="技术栈">
+              <li>C</li><li>LVGL 9.4</li><li>Linux</li><li>CMake</li><li>OpenSSL</li>
+            </ul>
+            <button class="card-link" type="button" aria-label="查看车载导航系统详情与实机图集">查看详情 · 5 张实机图<span aria-hidden="true">→</span></button>
+          </div>
+        </article>
+
+        <article class="card reveal" data-project="xianyu">
+          <div class="card-media card-media-wide">
+            <img src="assets/img/xianyu-dashboard.png" width="1080" height="520" alt="闲鱼自动化管理系统数据面板，展示订单数、发货成功数与销售额趋势" loading="lazy" decoding="async">
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="tag tag-quiet">全栈 Web</span>
+              <span class="year">2025 — 2026</span>
+            </div>
+            <h3 class="card-title">XianYuAssistant 闲鱼自动化管理系统</h3>
+            <p class="card-text">面向闲鱼店铺的自动化工具：自动发货、自动回复、卡密仓库、消息与订单管理。后端 Java 21 + Spring Boot 3.5 驱动，SQLite 本地存储，前端 Vue 3 + TypeScript 做三档响应式布局。</p>
+            <ul class="chips" aria-label="技术栈">
+              <li>Java 21</li><li>Spring Boot</li><li>Vue 3</li><li>TypeScript</li><li>SQLite</li>
+            </ul>
+            <button class="card-link" type="button" aria-label="查看闲鱼自动化系统详情">查看详情<span aria-hidden="true">→</span></button>
+          </div>
+        </article>
+
+        <article class="card reveal" data-project="agnes">
+          <div class="card-media card-media-wide">
+            <img src="assets/img/agnes-composer.png" width="1182" height="520" alt="Agnes 创作室插件界面，包含生视频输入区、模型参数与生成历史" loading="lazy" decoding="async">
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="tag">开源插件</span>
+              <span class="year">2026</span>
+            </div>
+            <h3 class="card-title">Agnes 创作室 · dsh-agnes-media</h3>
+            <p class="card-text">DeepSeek Harness 侧边栏插件：由宿主进程直接调用 Agnes 的生图 / 生视频接口，支持 ComfyUI 式节点画布、分镜短剧模式与生成历史，API Key 全程不下发到浏览器。</p>
+            <ul class="chips" aria-label="技术栈">
+              <li>Node.js</li><li>JavaScript</li><li>节点画布</li><li>插件体系</li>
+            </ul>
+            <div class="card-foot">
+              <button class="card-link" type="button" aria-label="查看 Agnes 创作室详情">查看详情<span aria-hidden="true">→</span></button>
+              <a class="card-ext" href="https://github.com/zzsszz1122/dsh-agnes-media" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal" data-project="cleaner">
+          <div class="card-media card-media-wide media-phone">
+            <img src="assets/img/cleaner-home.png" width="407" height="500" alt="去水印小程序首页：链接输入框、去水印与粘贴按钮，以及解析记录、备用去水印、使用教程、分享四个入口" loading="lazy" decoding="async">
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="tag tag-quiet">小程序 / 全栈</span>
+              <span class="year">2026</span>
+            </div>
+            <h3 class="card-title">去水印 + AI 生成小程序</h3>
+            <p class="card-text">粘贴短视频分享链接即可解析无水印视频，配合激励视频解锁每日权益；同时提供 AI 生图与生视频试用。云函数侧做了三通道解析适配与失败降级，前端用本地存储维护解析历史。</p>
+            <ul class="chips" aria-label="技术栈">
+              <li>uni-app</li><li>uniCloud 云函数</li><li>云数据库</li><li>广告组件</li>
+            </ul>
+            <button class="card-link" type="button" aria-label="查看去水印小程序详情">查看详情<span aria-hidden="true">→</span></button>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="more-projects reveal">
+        <h3 class="more-title">还有这些</h3>
+        <ul class="more-list">
+          <li>
+            <span class="more-name">STM32 物联网环境采集终端</span>
+            <span class="more-desc">I2C 驱动 BH1750 光照与 OLED，UART 读 DHT11，SPI 外接 Flash，ADC 采电压；移植 RT-Thread 跑采集 / 按键 / 上报多线程。</span>
+            <span class="more-stack">C · STM32F103 · RT-Thread</span>
+          </li>
+          <li>
+            <span class="more-name">微信小程序前端开发（实习）</span>
+            <span class="more-desc">在南昌言客有限公司参与 8 个核心页面与 12 个通用组件开发，页面加载速度提升约 30%。</span>
+            <span class="more-stack">uni-app · Vue 3 · Vant</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="about">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-title">
+          <span class="sec-num">02</span>
+          <h2>关于</h2>
+          <span class="sec-en">ABOUT</span>
+        </div>
+        <p class="sec-desc">专科做移动互联，本科读计算机应用工程。写代码的时间大多花在两件事上：让硬件听话，让界面好懂。</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="timeline reveal">
+          <h3 class="col-title">教育背景</h3>
+          <ol class="tl">
+            <li>
+              <span class="tl-year">2025.09 — 2027.07</span>
+              <h4>景德镇艺术职业大学</h4>
+              <p>计算机应用工程 · 本科</p>
+              <p class="tl-note">C 语言程序设计、数据结构与算法、Java 程序设计、计算机网络、操作系统</p>
+            </li>
+            <li>
+              <span class="tl-year">2022.09 — 2025.07</span>
+              <h4>江西制造职业学院</h4>
+              <p>移动互联应用技术 · 专科</p>
+              <p class="tl-note">Spring Boot、HTML / CSS、Vue 3、JavaScript 前端开发</p>
+            </li>
+          </ol>
+
+          <h3 class="col-title col-title-gap">经历</h3>
+          <ol class="tl">
+            <li>
+              <span class="tl-year">2024.06 — 2025.01</span>
+              <h4>南昌言客有限公司</h4>
+              <p>微信小程序开发 · 实习</p>
+              <p class="tl-note">基于 uni-app + Vue 3 完成登录、列表、订单等 8 个核心页面，封装 12 个通用组件，约 8000 行代码；用 Axios 拦截器统一处理 token 与异常提示，适配微信小程序与 H5 双端。</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="skills reveal">
+          <h3 class="col-title">技能</h3>
+          <div class="skill-group">
+            <h4>嵌入式 / 底层</h4>
+            <p>C 语言 · Linux 系统编程 · LVGL 9.4 · STM32F103 · I2C / SPI / UART · ADC · framebuffer · RT-Thread · 交叉编译 · CMake / Makefile</p>
+          </div>
+          <div class="skill-group">
+            <h4>应用与前端</h4>
+            <p>Vue 3 · uni-app · uniCloud 云函数 · JavaScript / TypeScript · Spring Boot · MyBatis-Plus · Node.js</p>
+          </div>
+          <div class="skill-group">
+            <h4>工程与工具</h4>
+            <p>Git · Docker · Keil MDK · HBuilderX · VS Code · Playwright · 硬件调试与示波器排查</p>
+          </div>
+          <blockquote class="note">
+            <p>「先把现象复现出来，再改一行代码。」—— 调试底层问题时，这条比任何技巧都管用。</p>
+          </blockquote>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-title">
+          <span class="sec-num">03</span>
+          <h2>联系</h2>
+          <span class="sec-en">GET IN TOUCH</span>
+        </div>
+        <p class="sec-desc">有嵌入式相关的实习或校招机会，或者只是想聊聊 LVGL 和单片机，都欢迎直接写信。</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-main">
+          <a class="mail reveal" href="mailto:202162600@qq.com">
+            <span class="mail-label">邮箱</span>
+            <span class="mail-addr">202162600@qq.com</span>
+            <span class="mail-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <form class="msg-panel reveal" id="msgForm" novalidate>
+            <div class="mp-head">
+              <h3>留一句话</h3>
+              <p>留言会直接写入云端数据库，只有我能看到，不会公开展示。</p>
+            </div>
+            <div class="mf-row">
+              <label class="mf-field">
+                <span class="mf-label">称呼</span>
+                <input id="mfName" name="name" type="text" maxlength="40" autocomplete="name" placeholder="怎么称呼你" required>
+              </label>
+              <label class="mf-field">
+                <span class="mf-label">邮箱</span>
+                <input id="mfEmail" name="email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required>
+              </label>
+            </div>
+            <label class="mf-field">
+              <span class="mf-label">想说的话</span>
+              <textarea id="mfMessage" name="message" rows="4" maxlength="2000" placeholder="实习机会、项目合作，或者只是想聊聊 LVGL 和单片机…" required></textarea>
+            </label>
+            <div class="mf-foot">
+              <p class="mf-status" id="mfStatus" role="status" aria-live="polite"></p>
+              <button class="btn btn-primary mf-submit" type="submit" id="mfSubmit">
+                发送留言<span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+            <input class="mf-trap" id="mfTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </form>
+        </div>
+
+        <div class="contact-side reveal">
+          <a class="contact-row" href="https://github.com/zzsszz1122" target="_blank" rel="noopener">
+            <span class="contact-k">GitHub</span>
+            <span class="contact-v">github.com/zzsszz1122 ↗</span>
+          </a>
+          <a class="contact-row" href="assets/files/resume.pdf" target="_blank" rel="noopener">
+            <span class="contact-k">简历</span>
+            <span class="contact-v">PDF · 一页版 ↗</span>
+          </a>
+          <div class="contact-row">
+            <span class="contact-k">所在地</span>
+            <span class="contact-v">江西 · 景德镇（可远程 / 可外派）</span>
+          </div>
+          <div class="contact-row">
+            <span class="contact-k">回复</span>
+            <span class="contact-v">通常 1–2 天内</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>© 2026 郑泽帅 · Zeshuai Zheng</p>
+    <p class="foot-meta">手写 HTML / CSS / JavaScript · 无框架 · 无第三方统计</p>
+  </div>
+</footer>
+
+<dialog class="dialog" id="projectDialog" aria-labelledby="dialogTitle">
+  <div class="dialog-inner">
+    <button class="dialog-close" id="dialogClose" aria-label="关闭">✕</button>
+    <div id="dialogContent"></div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js" defer></script>
+<script src="assets/js/cloud.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

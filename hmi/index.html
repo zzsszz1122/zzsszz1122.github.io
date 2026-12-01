@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F3F6FA">
+  <meta name="description" content="郑泽帅个人作品集：按 RK3568 车载 LVGL 界面风格复刻的交互式作品展示站，含车辆中心、媒体中心、AI 助手、导航地图、棋类游戏与作品展示。">
+  <title>郑泽帅 · 个人作品集 | 车载 HMI 交互展示</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 图标符号库：与 LVGL 界面的符号风格保持一致 -->
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3.5 10.3 20.5 3.5l-6.8 17-2.5-7.2-7.7-3Z"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 15v-3.2L6.3 7h11.4L20 11.8V15"/><path d="M3 15h18v3.5H3z"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 4v16M20 4v16M4 5h16M4 10h16M4 15h16M4 20h16"/><circle cx="10" cy="10" r="2.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="2.3" fill="none"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.1 2.1-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-3v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-2.1-2.1.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H4.6v-3h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1L8 5.9l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h3v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2.1 2.1-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2v3h-.2a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-works" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.5 11 8.5-7 8.5 7"/><path d="M6 10.5V20h12v-9.5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a15 15 0 0 1 19 0M6 12.6a9.5 9.5 0 0 1 12 0M9.4 16.2a4.4 4.4 0 0 1 5.2 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5h3v14H8zM14 5h3v14h-3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m18 5-10 7 10 7V5ZM6 5v14" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m6 5 10 7-10 7V5ZM18 5v14" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="M17 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 20 18-8L3 4l3.5 8L3 20Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</svg>
+
+<div class="hmi" id="hmi">
+
+  <!-- 顶栏：状态点、时间、天气、网络 -->
+  <header class="topbar">
+    <div class="top-left">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="top-text top-ok">系统正常</span>
+      <span class="top-time" id="topTime">00:00</span>
+      <span class="top-text">从化 <span id="topWeather">--°C</span> 晴</span>
+    </div>
+    <div class="top-right">
+      <a class="top-portfolio" href="#/works">作品集</a>
+      <svg class="ico ico-top"><use href="#i-wifi"></use></svg>
+      <span class="top-text">5G</span>
+    </div>
+  </header>
+
+  <!-- 左侧玻璃胶囊导航 -->
+  <nav class="rail" id="rail" aria-label="主导航">
+    <button class="rail-item" data-page="navigation" type="button"><svg class="ico"><use href="#i-nav"></use></svg><span>导航</span></button>
+    <button class="rail-item" data-page="music" type="button"><svg class="ico"><use href="#i-music"></use></svg><span>音乐</span></button>
+    <button class="rail-item" data-page="assistant" type="button"><span class="rail-ai">AI</span><span>助手</span></button>
+    <button class="rail-item" data-page="vehicle" type="button"><svg class="ico"><use href="#i-car"></use></svg><span>车辆</span></button>
+    <button class="rail-item" data-page="game" type="button"><svg class="ico"><use href="#i-game"></use></svg><span>游戏</span></button>
+    <button class="rail-item" data-page="apps" type="button"><svg class="ico"><use href="#i-apps"></use></svg><span>应用</span></button>
+    <button class="rail-item" data-page="settings" type="button"><svg class="ico"><use href="#i-settings"></use></svg><span>设置</span></button>
+    <button class="rail-item" data-page="works" type="button"><svg class="ico"><use href="#i-works"></use></svg><span>作品</span></button>
+  </nav>
+
+  <!-- 内容区 -->
+  <main class="content" id="content">
+
+    <!-- 导航地图 -->
+    <section class="page page-map is-hidden" data-page="navigation">
+      <div class="map-holder">
+        <img class="map-img" src="assets/images/car_map.png" alt="本地缓存的导航地图">
+        <div class="map-status" id="mapStatus">已加载本地地图 · 点击刷新获取最新路线</div>
+        <div class="map-dests" role="group" aria-label="目的地">
+          <button type="button" data-dest="0" class="is-active">位置</button>
+          <button type="button" data-dest="1">广州塔</button>
+          <button type="button" data-dest="2">北京</button>
+          <button type="button" data-dest="3">上海</button>
+        </div>
+        <div class="map-controls" role="group" aria-label="地图控件">
+          <button type="button" id="mapZoomIn" aria-label="放大">+</button>
+          <button type="button" id="mapZoomOut" aria-label="缩小">−</button>
+          <button type="button" id="mapRefresh" aria-label="刷新路线">↻</button>
+        </div>
+        <div class="split-panel" id="splitPanel">
+          <h3>分屏信息</h3>
+          <p id="splitText"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 媒体中心 -->
+    <section class="page is-hidden" data-page="music">
+      <div class="page-head"><span class="head-accent"></span><div><h2>媒体中心</h2><p>本地音乐 · 播放控制与音量调节</p></div></div>
+      <div class="music-card">
+        <div class="music-top">
+          <div class="music-art"><svg class="ico art-ico"><use href="#i-music"></use></svg></div>
+          <div class="music-meta">
+            <span class="eyebrow">NOW PLAYING</span>
+            <h3 id="musicTitle">城市之光</h3>
+            <p id="musicArtist">车载音乐 · 本地演示</p>
+          </div>
+          <span class="source-pill">本地媒体</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track" id="progressTrack"><span id="progressFill"></span></div>
+          <div class="progress-time"><span id="musicTime">0:00</span><span id="musicDuration">3:28</span></div>
+        </div>
+        <div class="player-controls">
+          <button type="button" class="round-btn side" id="musicPrev" aria-label="上一首"><svg class="ico"><use href="#i-prev"></use></svg></button>
+          <button type="button" class="round-btn play" id="musicPlay" aria-label="播放或暂停"><svg class="ico"><use href="#i-play"></use></svg></button>
+          <button type="button" class="round-btn side" id="musicNext" aria-label="下一首"><svg class="ico"><use href="#i-next"></use></svg></button>
+        </div>
+        <div class="volume-row">
+          <svg class="ico"><use href="#i-volume"></use></svg>
+          <input type="range" id="musicVolume" min="0" max="100" value="45" aria-label="音量">
+          <span id="volumeValue">音量 45</span>
+          <span class="hint">本地音乐 · 演示曲库 3 首</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI 助手 -->
+    <section class="page is-hidden" data-page="assistant">
+      <div class="assistant-panel">
+        <div class="assistant-head">
+          <span class="ai-avatar">AI</span>
+          <div><h2>智能出行助手</h2><p>语音式交互 · 支持导航目的地识别</p></div>
+          <span class="assistant-status" id="assistantStatus">在线</span>
+        </div>
+        <div class="chat" id="chat">
+          <div class="chat-welcome">你好，我是车载 AI 助手<br><br>可以问我天气、车辆信息，或直接说：<br>“去北京”　“导航到上海”</div>
+        </div>
+        <div class="composer">
+          <input id="chatInput" type="text" placeholder="输入消息，例如：导航到上海" autocomplete="off">
+          <button type="button" id="chatSend">发送 <svg class="ico"><use href="#i-send"></use></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 车辆中心 -->
+    <section class="page is-hidden" data-page="vehicle">
+      <div class="page-head"><span class="head-accent"></span><div><h2>车辆中心</h2><p>车辆状态与常用控制，一目了然</p></div></div>
+      <div class="vehicle-hero">
+        <div class="car-stage">
+          <img src="assets/images/su7_hero_loop.gif" alt="SU7 车辆 3D 循环展示" id="carModel" title="双击进入车内视角">
+          <span class="stage-hint">双击车模进入车内视角</span>
+        </div>
+        <div class="vehicle-info">
+          <span class="online-chip"><i></i>车辆在线</span>
+          <p class="vehicle-status" id="vehicleStatus">车辆已上锁 · 灯光自动 · 后备厢关闭</p>
+          <div class="stat-tiles">
+            <div class="stat-tile"><strong>486</strong><span>km 续航</span></div>
+            <div class="stat-tile"><strong>2.6</strong><span>bar 胎压</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="vehicle-controls">
+        <button type="button" class="vehicle-card" data-action="lock"><span class="card-circle">锁</span><strong>车门锁</strong><span class="card-state">已上锁</span></button>
+        <button type="button" class="vehicle-card" data-action="trunk"><span class="card-circle">厢</span><strong>后备厢</strong><span class="card-state">已关闭</span></button>
+        <button type="button" class="vehicle-card" data-action="defrost"><span class="card-circle">霜</span><strong>前除霜</strong><span class="card-state">前除霜</span></button>
+        <button type="button" class="vehicle-card" data-action="seat"><span class="card-circle">椅</span><strong>座椅加热</strong><span class="card-state">座椅加热</span></button>
+      </div>
+    </section>
+
+    <!-- 游戏 -->
+    <section class="page is-hidden" data-page="game">
+      <div class="page-head"><span class="head-accent"></span><div><h2>棋类游戏</h2><p>15 路五子棋 · 9 路围棋 · 本地 AI 对弈</p></div></div>
+      <div class="game-root">
+        <div class="board-wrap"><canvas id="board" width="560" height="560" aria-label="棋盘，点击落子"></canvas></div>
+        <aside class="game-side">
+          <h3 id="gameTitle">五子棋</h3>
+          <p class="side-desc">切换棋规，挑战本地 AI；局域网与云端对战入口在静态演示中保留为交互占位。</p>
+          <div class="status-card"><span>对局状态</span><strong id="gameStatus">点击「挑战 AI」开始对局</strong><small id="gameInfo">你执黑先行</small></div>
+          <div class="side-section">对局设置</div>
+          <button type="button" class="gbtn secondary" id="ruleToggle">切换为围棋（9路）</button>
+          <div class="side-section">人机对战</div>
+          <button type="button" class="gbtn primary" id="aiStart">挑战本地 AI（你执黑）</button>
+          <button type="button" class="gbtn secondary" id="gameRestart">再来一局</button>
+          <button type="button" class="gbtn secondary" id="gamePass">停一手</button>
+          <button type="button" class="gbtn secondary" id="gameUndo">悔棋（回溯两手）</button>
+          <button type="button" class="gbtn danger" id="gameResign">认输</button>
+          <div class="side-section">局域网对战</div>
+          <button type="button" class="gbtn secondary" id="deviceRefresh">刷新设备列表</button>
+          <div class="device-list" id="deviceList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 应用中心 -->
+    <section class="page is-hidden" data-page="apps">
+      <div class="page-head"><span class="head-accent"></span><div><h2>应用中心</h2><p>常用服务集中入口，点击图标即可进入</p></div></div>
+      <div class="apps-grid">
+        <button type="button" class="app-tile" data-goto="navigation" style="--g1:#2F6BFF;--g2:#6C9CFF"><span class="app-icon"><svg class="ico"><use href="#i-nav"></use></svg></span><span>导航</span></button>
+        <button type="button" class="app-tile" data-goto="music" style="--g1:#F0468C;--g2:#FF8AB8"><span class="app-icon"><svg class="ico"><use href="#i-music"></use></svg></span><span>音乐</span></button>
+        <button type="button" class="app-tile" data-goto="assistant" style="--g1:#14B8C4;--g2:#5CD6E0"><span class="app-icon"><b>AI</b></span><span>AI 助手</span></button>
+        <button type="button" class="app-tile" data-goto="vehicle" style="--g1:#0E9F8A;--g2:#3DD3B5"><span class="app-icon"><svg class="ico"><use href="#i-car"></use></svg></span><span>车辆</span></button>
+        <button type="button" class="app-tile" data-goto="game" style="--g1:#F08A24;--g2:#FFBF69"><span class="app-icon"><b>棋</b></span><span>游戏</span></button>
+        <button type="button" class="app-tile" data-goto="settings" style="--g1:#5B6B8C;--g2:#8C9BB8"><span class="app-icon"><svg class="ico"><use href="#i-settings"></use></svg></span><span>设置</span></button>
+      </div>
+    </section>
+
+    <!-- 系统设置 -->
+    <section class="page is-hidden" data-page="settings">
+      <div class="page-head"><span class="head-accent"></span><div><h2>系统设置</h2><p>车辆偏好、网络与显示设置</p></div></div>
+      <div class="settings-card">
+        <span class="section-label">车辆与显示</span>
+        <div class="setting-row"><span>网络连接</span><span class="row-value" id="networkStatus">在线 · TCP 连接正常</span></div>
+        <div class="setting-row"><span>自动灯光</span><button type="button" class="switch is-on" id="lightSwitch" role="switch" aria-checked="true"><i></i></button></div>
+        <div class="setting-row"><span>分屏显示</span><button type="button" class="switch" id="splitSwitch" role="switch" aria-checked="false"><i></i></button></div>
+        <div class="setting-row"><span>路况模式</span><button type="button" class="road-btn" id="roadBtn">特殊路况</button></div>
+      </div>
+      <div class="settings-actions">
+        <button type="button" class="text-btn" id="resetBtn">恢复默认设置</button>
+        <button type="button" class="text-btn danger" id="logoutBtn">退出登录</button>
+        <span class="hint">设置自动保存</span>
+      </div>
+    </section>
+
+    <!-- 作品展示 -->
+    <section class="page is-hidden" data-page="works">
+      <div class="page-head"><span class="head-accent"></span><div><h2>作品展示</h2><p>嵌入式 · 小程序 · 全栈 · 工具</p></div></div>
+      <div class="works-intro">
+        <div><span class="eyebrow">PORTFOLIO / 2026</span><h3>郑泽帅 · 嵌入式软件工程师</h3><p>从 STM32 的寄存器时序，到 RK3568 上的触屏界面。这里收录可运行、可讲解、可复盘的项目。</p></div>
+        <img src="assets/images/works/lvgl-vehicle.jpg" alt="RK3568 实机运行车辆中心界面">
+      </div>
+      <div class="filters" id="workFilters">
+        <button type="button" class="is-active" data-filter="all">全部</button>
+        <button type="button" data-filter="embedded">嵌入式</button>
+        <button type="button" data-filter="mini">小程序</button>
+        <button type="button" data-filter="web">全栈 Web</button>
+        <button type="button" data-filter="tool">工具</button>
+      </div>
+      <div class="works-grid" id="worksGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- 底部玻璃控制胶囊 -->
+  <div class="bottombar" id="bottombar">
+    <button type="button" class="bottom-item home" data-action="home"><svg class="ico"><use href="#i-home"></use></svg><span>主页</span></button>
+    <button type="button" class="bottom-item" data-action="lock"><b>锁</b><span>已上锁</span></button>
+    <button type="button" class="bottom-item" data-action="trunk"><b>厢</b><span>已关闭</span></button>
+    <button type="button" class="bottom-item" data-action="defrost"><b>霜</b><span>前除霜</span></button>
+    <div class="temp-group" data-side="driver"><button type="button" data-temp="-1" aria-label="主驾减温">−</button><div><span>主驾</span><strong class="temp-value">22.0</strong></div><button type="button" data-temp="1" aria-label="主驾加温">+</button></div>
+    <button type="button" class="bottom-item fan" data-action="fan"><b>风</b><span>2 档</span></button>
+    <div class="temp-group" data-side="passenger"><button type="button" data-temp="-1" aria-label="副驾减温">−</button><div><span>副驾</span><strong class="temp-value">25.0</strong></div><button type="button" data-temp="1" aria-label="副驾加温">+</button></div>
+    <button type="button" class="bottom-item" data-action="seat"><b>椅</b><span>座椅加热</span></button>
+    <button type="button" class="bottom-item" data-action="lights"><b>灯</b><span>自动灯光</span></button>
+    <button type="button" class="bottom-item" data-action="road"><b>路</b><span>特殊路况</span></button>
+    <button type="button" class="bottom-item" data-action="split"><b>屏</b><span>单屏显示</span></button>
+  </div>
+
+  <!-- 提示与浮层 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="cockpit" id="cockpit" aria-hidden="true">
+    <img src="assets/images/su7_cockpit.png" alt="车内第一人称视角">
+    <span class="cockpit-hint">点击任意位置退出车内视角</span>
+  </div>
+
+  <div class="modal" id="loginModal" aria-hidden="true">
+    <div class="modal-card login-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="关闭"><svg class="ico"><use href="#i-close"></use></svg></button>
+      <span class="eyebrow">WELCOME BACK</span>
+      <h3>登录车载助手</h3>
+      <p class="modal-sub">本地演示：任意账号与密码均可登录</p>
+      <label>账号<input id="loginUser" type="text" placeholder="例如 zzs" value="zzs"></label>
+      <label>密码<input id="loginPass" type="password" placeholder="至少 6 位" value="123456"></label>
+      <button type="button" class="modal-primary" id="loginSubmit">登录</button>
+      <button type="button" class="modal-ghost" id="registerSubmit">注册新账号</button>
+    </div>
+  </div>
+
+  <div class="modal" id="workModal" aria-hidden="true">
+    <div class="modal-card work-modal-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="关闭"><svg class="ico"><use href="#i-close"></use></svg></button>
+      <div id="workModalBody"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
