@@ -7,14 +7,56 @@
 <meta name="description" content="郑泽帅，嵌入式软件工程师（2027 届）。C / Linux / LVGL / STM32 嵌入式开发，兼做 uni-app 小程序与 Spring Boot 全栈项目。作品含车载导航对话系统、校园兼职平台等。">
 <meta name="author" content="郑泽帅">
 <meta name="theme-color" content="#05070F">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="郑泽帅 · 嵌入式软件工程师">
 <meta property="og:description" content="从 STM32 的寄存器时序，到 RK3568 上的触屏界面。C / Linux / LVGL / STM32，兼做小程序与全栈。">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "郑泽帅",
+  "alternateName": "Zeshuai Zheng",
+  "jobTitle": "嵌入式软件工程师",
+  "description": "C / Linux / LVGL / STM32 嵌入式开发，兼做 uni-app 小程序与 Spring Boot 全栈项目。",
+  "email": "mailto:202162600@qq.com",
+  "url": "https://zzsszz1122.github.io/",
+  "sameAs": ["https://github.com/zzsszz1122"],
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "景德镇艺术职业大学" },
+    { "@type": "CollegeOrUniversity", "name": "江西制造职业学院" }
+  ],
+  "knowsAbout": ["C", "Linux 系统编程", "LVGL", "STM32", "RT-Thread", "Vue 3", "uni-app", "Spring Boot"],
+  "address": { "@type": "PostalAddress", "addressRegion": "江西", "addressLocality": "景德镇", "addressCountry": "CN" }
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
+
+<!-- 液态玻璃折射滤镜：噪声位移（仅用于小面积胶囊，支持 url() 背景滤镜的浏览器生效） -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <filter id="lg-refract" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="11" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="1.6" result="soft"/>
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- 折射位移必须写在文档内联样式里：外部 CSS 的 url(#id) 会按样式表路径解析而失效 -->
+<style>
+@supports (backdrop-filter: url(#lg-refract)) {
+  .btn-ghost,
+  .nav a.nav-cv {
+    -webkit-backdrop-filter: url(#lg-refract) blur(10px) saturate(190%) brightness(1.1);
+    backdrop-filter: url(#lg-refract) blur(10px) saturate(190%) brightness(1.1);
+  }
+}
+</style>
 
 <!-- 固定星空层：星云 + 星场画布 + 阅读保护罩 -->
 <div class="scene" aria-hidden="true">
@@ -44,6 +86,7 @@
       <span class="menu-bars" aria-hidden="true"><i></i><i></i></span>
     </button>
   </div>
+  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 </header>
 
 <main id="main">
@@ -363,8 +406,19 @@
   </div>
 </dialog>
 
+<dialog class="lightbox" id="lightbox" aria-label="图片预览">
+  <button class="lb-close" type="button" aria-label="关闭预览">✕</button>
+  <button class="lb-nav lb-prev" type="button" aria-label="上一张">‹</button>
+  <figure class="lb-figure">
+    <img id="lbImg" alt="" decoding="async">
+    <figcaption><span id="lbCap"></span><span class="lb-count" id="lbCount"></span></figcaption>
+  </figure>
+  <button class="lb-nav lb-next" type="button" aria-label="下一张">›</button>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js" defer></script>
 <script src="assets/js/cloud.js" defer></script>
+<script src="assets/js/space.js" defer></script>
 <script src="assets/js/main.js" defer></script>
 </body>
 </html>

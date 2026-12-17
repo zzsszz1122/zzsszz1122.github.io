@@ -1,273 +1,12 @@
 /* ============================================================
-   星空背景 + 页面交互
-   画布只做一件事：分层星场、闪烁、视差、流星。
+   页面交互：项目详情弹窗、导航、滚动进度、3D 倾斜、图集灯箱、留言表单
+   深空背景由 assets/js/space.js 负责（WebGL 3D，不可用时降级 2D）
    ============================================================ */
 (() => {
   "use strict";
 
-  /* ---------------------- 星空 ----------------------
-     四层景深：远（海量微光）、中（主体）、近（亮星）、锚点（少量带星芒）。
-     节律：一部分星按位置参与一道约 20 秒扫过天空的缓慢亮度波；
-     流星以「阵雨」为单位成组出现，而不是随时随机单发。
-     -------------------------------------------------- */
-  const canvas = document.getElementById("starfield");
-  if (canvas) {
-    const ctx = canvas.getContext("2d");
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const finePointer = window.matchMedia("(pointer: fine)").matches;
-
-    const LAYERS = [
-      { depth: 0.10, share: 0.56, rMin: 0.30, rMax: 0.70, aMin: 0.10, aMax: 0.32, drift: 0.006, twMin: 0.10, twMax: 0.22, spdMin: 0.0004, spdMax: 0.0009, wave: 0.30 },
-      { depth: 0.30, share: 0.27, rMin: 0.50, rMax: 1.00, aMin: 0.20, aMax: 0.52, drift: 0.013, twMin: 0.14, twMax: 0.30, spdMin: 0.0006, spdMax: 0.0012, wave: 0.40 },
-      { depth: 0.62, share: 0.12, rMin: 0.80, rMax: 1.50, aMin: 0.32, aMax: 0.70, drift: 0.024, twMin: 0.18, twMax: 0.34, spdMin: 0.0008, spdMax: 0.0016, wave: 0.55 },
-      { depth: 1.00, share: 0.05, rMin: 1.20, rMax: 2.10, aMin: 0.50, aMax: 0.92, drift: 0.038, twMin: 0.22, twMax: 0.40, spdMin: 0.0010, spdMax: 0.0018, wave: 0.00 }
-    ];
-    const WAVE_SPEED = 0.0003;
-    const WAVE_LEN = Math.PI * 2.5;
-
-    const state = {
-      w: 0, h: 0, dpr: 1,
-      stars: [],
-      meteors: [],
-      raf: 0,
-      last: 0,
-      nextTrain: 0,
-      px: 0, py: 0, tx: 0, ty: 0,
-      scroll: 0, scrollTarget: 0
-    };
-
-    const rand = (a, b) => a + Math.random() * (b - a);
-
-    function buildStars() {
-      const area = state.w * state.h;
-      const total = Math.round(Math.min(520, Math.max(150, area / 5200)));
-      state.stars = [];
-
-      LAYERS.forEach((layer, li) => {
-        const count = Math.round(total * layer.share);
-        for (let i = 0; i < count; i++) {
-          const x = Math.random() * state.w;
-          const y = Math.random() * state.h;
-          const warm = li >= 2 && Math.random() < 0.12;
-          state.stars.push({
-            x, y,
-            r: rand(layer.rMin, layer.rMax),
-            a: rand(layer.aMin, layer.aMax),
-            depth: layer.depth,
-            drift: layer.drift,
-            twDepth: rand(layer.twMin, layer.twMax),
-            spd: rand(layer.spdMin, layer.spdMax),
-            phase: Math.random() * Math.PI * 2,
-            wave: Math.random() < layer.wave,
-            wavePhase: (x / state.w) * WAVE_LEN,
-            warm,
-            flare: false
-          });
-        }
-      });
-
-      // 亮星锚点：取近层最亮的少数几颗，加微弱十字星芒
-      const anchors = state.stars
-        .filter((s) => s.depth >= 1)
-        .sort((a, b) => b.r - a.r)
-        .slice(0, 6);
-      anchors.forEach((s) => (s.flare = true));
-    }
-
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.clientWidth || window.innerWidth;
-      const h = canvas.clientHeight || window.innerHeight;
-      state.w = w;
-      state.h = h;
-      state.dpr = dpr;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildStars();
-      if (reduceMotion) drawStatic();
-    }
-
-    function drawStar(s, now, ox, oy) {
-      let alpha = s.a * (1 - s.twDepth + s.twDepth * Math.sin(now * s.spd + s.phase));
-      if (s.wave) {
-        alpha *= 0.72 + 0.28 * Math.sin(now * WAVE_SPEED + s.wavePhase);
-      }
-      const x = s.x + ox * s.depth;
-      const y = s.y + oy * s.depth;
-
-      if (s.r > 1.1) {
-        ctx.beginPath();
-        ctx.fillStyle = s.warm
-          ? "rgba(255, 228, 196, " + (alpha * 0.10).toFixed(3) + ")"
-          : "rgba(160, 200, 255, " + (alpha * 0.11).toFixed(3) + ")";
-        ctx.arc(x, y, s.r * 3.4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.beginPath();
-      ctx.fillStyle = s.warm
-        ? "rgba(255, 232, 205, " + alpha.toFixed(3) + ")"
-        : "rgba(214, 230, 255, " + alpha.toFixed(3) + ")";
-      ctx.arc(x, y, s.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (s.flare) {
-        ctx.beginPath();
-        ctx.strokeStyle = s.warm
-          ? "rgba(255, 225, 190, " + (alpha * 0.28).toFixed(3) + ")"
-          : "rgba(210, 230, 255, " + (alpha * 0.28).toFixed(3) + ")";
-        ctx.lineWidth = 0.6;
-        ctx.moveTo(x - s.r * 2.6, y);
-        ctx.lineTo(x + s.r * 2.6, y);
-        ctx.moveTo(x, y - s.r * 2.6);
-        ctx.lineTo(x, y + s.r * 2.6);
-        ctx.stroke();
-      }
-    }
-
-    function drawStatic() {
-      ctx.clearRect(0, 0, state.w, state.h);
-      state.stars.forEach((s) => drawStar(s, 0, 0, 0));
-    }
-
-    function scheduleTrain(now) {
-      state.nextTrain = now + rand(26000, 42000);
-    }
-
-    function spawnTrain() {
-      if (state.meteors.length >= 4) return;
-      const dir = Math.random() > 0.5 ? 1 : -1;
-      const baseX = dir > 0 ? rand(-0.05, 0.35) * state.w : rand(0.65, 1.05) * state.w;
-      const baseY = rand(-0.05, 0.22) * state.h;
-      const speed = rand(0.5, 0.82);
-      const slope = rand(0.55, 0.78);
-      const count = Math.round(rand(2, 4));
-      for (let i = 0; i < count; i++) {
-        state.meteors.push({
-          x: baseX + rand(-30, 30) * dir,
-          y: baseY + rand(-14, 14),
-          vx: dir * speed * rand(0.88, 1.08),
-          vy: speed * slope * rand(0.9, 1.1),
-          len: rand(100, 220),
-          delay: i * rand(220, 420),
-          life: 0,
-          ttl: rand(950, 1500)
-        });
-      }
-    }
-
-    function drawMeteors(dt) {
-      state.meteors = state.meteors.filter((m) => m.life < m.ttl + m.delay);
-      state.meteors.forEach((m) => {
-        m.life += dt;
-        if (m.life < m.delay) return;
-        const step = dt * 0.9;
-        m.x += m.vx * step;
-        m.y += m.vy * step;
-
-        const progress = (m.life - m.delay) / m.ttl;
-        const f = Math.sin(Math.PI * Math.min(1, progress));
-        const fade = Math.pow(f, 1.6) * 0.85;
-        const tailX = m.x - m.vx * m.len;
-        const tailY = m.y - m.vy * m.len;
-
-        const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
-        grad.addColorStop(0, "rgba(255, 255, 255, " + (fade * 0.9).toFixed(3) + ")");
-        grad.addColorStop(0.35, "rgba(160, 205, 255, " + (fade * 0.35).toFixed(3) + ")");
-        grad.addColorStop(1, "rgba(120, 170, 255, 0)");
-
-        ctx.beginPath();
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.4;
-        ctx.lineCap = "round";
-        ctx.moveTo(m.x, m.y);
-        ctx.lineTo(tailX, tailY);
-        ctx.stroke();
-      });
-    }
-
-    function frame(now) {
-      state.raf = requestAnimationFrame(frame);
-      if (!state.last) state.last = now;
-      const dt = Math.min(48, now - state.last);
-      state.last = now;
-
-      state.px += (state.tx - state.px) * 0.05;
-      state.py += (state.ty - state.py) * 0.05;
-      state.scroll += (state.scrollTarget - state.scroll) * 0.06;
-
-      const ox = state.px * 16;
-      const oy = state.py * 14 - state.scroll * 0.02;
-
-      ctx.clearRect(0, 0, state.w, state.h);
-
-      for (let i = 0; i < state.stars.length; i++) {
-        const s = state.stars[i];
-        s.x -= s.drift * 0.35 * dt * 0.06;
-        s.y -= s.drift * dt * 0.06;
-        if (s.y < -4) {
-          s.y = state.h + 4;
-          s.x = Math.random() * state.w;
-        }
-        if (s.x < -4) s.x = state.w + 4;
-        drawStar(s, now, ox, oy);
-      }
-
-      if (!reduceMotion && now > state.nextTrain) {
-        spawnTrain();
-        scheduleTrain(now);
-      }
-      drawMeteors(dt);
-    }
-
-    function start() {
-      cancelAnimationFrame(state.raf);
-      state.last = 0;
-      state.raf = requestAnimationFrame(frame);
-    }
-
-    window.addEventListener(
-      "pointermove",
-      (e) => {
-        if (!finePointer) return;
-        state.tx = (e.clientX / window.innerWidth - 0.5) * 2;
-        state.ty = (e.clientY / window.innerHeight - 0.5) * 2;
-      },
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        state.scrollTarget = Math.min(
-          window.scrollY || document.documentElement.scrollTop || 0,
-          window.innerHeight * 1.25
-        );
-      },
-      { passive: true }
-    );
-
-    let resizeTimer = 0;
-    window.addEventListener("resize", () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(resize, 180);
-    });
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        cancelAnimationFrame(state.raf);
-      } else if (!reduceMotion) {
-        start();
-      }
-    });
-
-    resize();
-    if (!reduceMotion) {
-      scheduleTrain(performance.now() + rand(9000, 14000));
-      start();
-    }
-  }
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
 
   /* ---------------------- 项目详情 ---------------------- */
   const PROJECTS = {
@@ -505,10 +244,13 @@
   const dialog = document.getElementById("projectDialog");
   const dialogContent = document.getElementById("dialogContent");
   const dialogClose = document.getElementById("dialogClose");
+  let currentGallery = [];
 
   function openProject(key) {
     const data = PROJECTS[key];
     if (!data || !dialog || !dialogContent) return;
+
+    currentGallery = data.gallery && data.gallery.items ? data.gallery.items : [];
 
     const stack = data.stack.map((s) => "<span>" + s + "</span>").join("");
     const blocks = data.blocks
@@ -537,8 +279,8 @@
         "</figcaption><div class=\"d-gallery-grid\">" +
         data.gallery.items
           .map(
-            (g) =>
-              '<a class="d-shot" href="' + g.src + '" target="_blank" rel="noopener">' +
+            (g, i) =>
+              '<a class="d-shot" href="' + g.src + '" data-shot="' + i + '" target="_blank" rel="noopener">' +
               '<img src="' + g.src + '" width="' + g.w + '" height="' + g.h + '" alt="' + g.alt + '" loading="lazy" decoding="async">' +
               "<span>" + g.cap + "</span></a>"
           )
@@ -582,6 +324,8 @@
 
     dialog.showModal();
     document.body.classList.add("is-locked");
+    const inner = dialog.querySelector(".dialog-inner");
+    if (inner) inner.scrollTop = 0;
   }
 
   function closeProject() {
@@ -608,7 +352,99 @@
     dialog.addEventListener("click", (e) => {
       if (e.target === dialog) closeProject();
     });
-    dialog.addEventListener("close", () => document.body.classList.remove("is-locked"));
+    dialog.addEventListener("close", () => {
+      closeLightbox();
+      document.body.classList.remove("is-locked");
+    });
+  }
+
+  /* ---------------------- 图集灯箱 ---------------------- */
+  const lightbox = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lbImg");
+  const lbCap = document.getElementById("lbCap");
+  const lbCount = document.getElementById("lbCount");
+  let lbIndex = 0;
+  let lbOpener = null;
+
+  function showShot(i) {
+    const n = currentGallery.length;
+    if (!n || !lbImg) return;
+    lbIndex = ((i % n) + n) % n;
+    const g = currentGallery[lbIndex];
+    lbImg.src = g.src;
+    lbImg.alt = g.alt || g.cap || "";
+    if (lbCap) lbCap.textContent = g.cap || "";
+    if (lbCount) lbCount.textContent = lbIndex + 1 + " / " + n;
+  }
+
+  function openLightbox(i, opener) {
+    if (!lightbox || !currentGallery.length) return;
+    lbOpener = opener || null;
+    showShot(i);
+    if (!lightbox.open) lightbox.showModal();
+    document.body.classList.add("is-locked");
+    const close = lightbox.querySelector(".lb-close");
+    if (close) close.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || !lightbox.open) return;
+    lightbox.close();
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener("close", () => {
+      document.body.classList.toggle("is-locked", !!(dialog && dialog.open));
+      if (lbOpener && document.body.contains(lbOpener)) lbOpener.focus();
+      lbOpener = null;
+    });
+  }
+
+  if (dialogContent) {
+    dialogContent.addEventListener("click", (e) => {
+      const shot = e.target.closest(".d-shot");
+      if (!shot) return;
+      e.preventDefault();
+      openLightbox(Number(shot.getAttribute("data-shot")) || 0, shot);
+    });
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox || e.target.closest(".lb-close")) {
+        closeLightbox();
+      } else if (e.target.closest(".lb-prev")) {
+        showShot(lbIndex - 1);
+      } else if (e.target.closest(".lb-next")) {
+        showShot(lbIndex + 1);
+      }
+    });
+  }
+
+  /* 方向键翻页；ESC 只关灯箱，底下的项目详情保持打开 */
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (!lightbox || !lightbox.open) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeLightbox();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        showShot(lbIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        showShot(lbIndex + 1);
+      }
+    },
+    true
+  );
+
+  if (dialog) {
+    dialog.addEventListener("cancel", (e) => {
+      if (lightbox && lightbox.open) e.preventDefault();
+    });
   }
 
   /* ---------------------- 导航 ---------------------- */
@@ -799,5 +635,79 @@
         submitEl.disabled = false;
       }
     });
+  }
+
+  /* ---------------------- 3D 倾斜（卡片 / 面板） ---------------------- */
+  if (finePointer && !reduceMotion) {
+    document.querySelectorAll(".card, .spec").forEach((el) => {
+      let raf = 0;
+      let rx = 0;
+      let ry = 0;
+      const max = el.classList.contains("spec") ? 3 : 4.2;
+
+      const apply = () => {
+        raf = 0;
+        el.style.setProperty("--rx", rx.toFixed(2) + "deg");
+        el.style.setProperty("--ry", ry.toFixed(2) + "deg");
+      };
+
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        ry = (px - 0.5) * 2 * max;
+        rx = (0.5 - py) * 2 * max;
+        el.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
+        el.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
+        el.style.setProperty("--glare", "1");
+        el.classList.add("is-tilting");
+        if (!raf) raf = requestAnimationFrame(apply);
+      });
+
+      el.addEventListener("pointerleave", () => {
+        el.classList.remove("is-tilting");
+        el.style.setProperty("--rx", "0deg");
+        el.style.setProperty("--ry", "0deg");
+        el.style.setProperty("--glare", "0");
+      });
+    });
+  }
+
+  /* ---------------------- 液态玻璃：指针高光 ---------------------- */
+  if (finePointer && !reduceMotion) {
+    document.querySelectorAll(".msg-panel, .btn-ghost, .nav-cv").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--gx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
+        el.style.setProperty("--gy", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
+        el.style.setProperty("--glare", "1");
+      });
+      el.addEventListener("pointerleave", () => el.style.setProperty("--glare", "0"));
+    });
+  }
+
+  /* ---------------------- 滚动进度条 ---------------------- */
+  const progressBar = document.getElementById("progressBar");
+  if (progressBar) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener("resize", update);
+    update();
   }
 })();
