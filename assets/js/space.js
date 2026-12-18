@@ -101,7 +101,7 @@
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildStars();
-      if (reduceMotion) drawStatic();
+      drawStatic();
     }
 
     function drawStar(s, now, ox, oy) {
@@ -646,7 +646,7 @@ void main() { gl_FragColor = vColor; }`;
         center[0] = 0.5; center[1] = -2.6; center[2] = -16; radius = 2.0;
       }
 
-      if (reduceMotion) render(0, 0);
+      render(0, 0);
     }
 
     function pushPoint(n, x, y, z, r, bright, warm) {
@@ -762,7 +762,7 @@ void main() { gl_FragColor = vColor; }`;
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
+      gl.blendFunc(gl.ONE, gl.ONE);
 
       /* 星场 */
       gl.useProgram(pStar);
